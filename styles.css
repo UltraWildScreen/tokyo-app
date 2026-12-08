@@ -136,6 +136,7 @@ button { cursor: pointer; touch-action: manipulation; }
   font-size: 1.2rem; line-height: 1;
 }
 .stepper .step:active { background: var(--accent); }
+.stepper .step:disabled { opacity: 0.3; pointer-events: none; }
 .stepper output, .stepper input {
   width: 38px;
   text-align: center;
@@ -506,14 +507,27 @@ button { cursor: pointer; touch-action: manipulation; }
 
 /* ================= VALORE TIRATO ================= */
 .dice-result {
-  margin: 14px 0 0;
-  min-height: 1.3em;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  position: relative;
+  z-index: 1; /* sopra i dadi */
+  margin: -18px 0 0; /* leggermente sovrapposto al bordo basso dei dadi */
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+  gap: 40px; /* come lo spazio tra i dadi: ogni numero sotto il suo dado */
   transition: opacity 0.4s;
+}
+.dice-result span {
+  width: min(120px, 32vw);
+  display: flex;
+  justify-content: center;
+}
+.dice-result span {
+  font-size: 1.9rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 #15102a, 0 0 12px rgba(21, 16, 42, 0.9), 0 0 3px #15102a;
 }
 /* sotto la nebbia il valore è nascosto e riappare insieme ai dadi */
 .dice-area.fogged .dice-result { opacity: 0; transition: opacity 1s; }

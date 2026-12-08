@@ -204,12 +204,23 @@ function addPlayerRow(name = '', penalty = 0, focus = false) {
   if (focus) input.focus();
 }
 
+/** Penalità massima: deve restare almeno 1 vita, quindi fino a (vite − 1). */
+const maxPenalty = () => clamp(Number(hpInput.value) || 5, 1, 99) - 1;
+
 function setPenalty(li, value) {
   const out = $('output', li);
-  const v = clamp(value, 0, 99);
+  const max = maxPenalty();
+  const v = clamp(value, 0, max); // mai negativa, mai ≥ vite totali
   li.dataset.penalty = v;
   out.textContent = v;
   out.classList.toggle('nonzero', v !== 0);
+  $('[data-pen="-1"]', li).disabled = v <= 0;
+  $('[data-pen="1"]', li).disabled = v >= max;
+}
+
+/** Riporta in scala tutte le penalità quando cambiano le vite totali. */
+function refreshPenalties() {
+  [...playerList.children].forEach((li) => setPenalty(li, Number(li.dataset.penalty) || 0));
 }
 
 function renumberPlaceholders() {
@@ -244,11 +255,13 @@ $('#btn-add-player').addEventListener('click', () => {
 document.querySelectorAll('[data-hp]').forEach((b) =>
   b.addEventListener('click', () => {
     hpInput.value = clamp((Number(hpInput.value) || 0) + Number(b.dataset.hp), 1, 99);
+    refreshPenalties();
     saveSetup();
   }),
 );
 hpInput.addEventListener('change', () => {
   hpInput.value = clamp(Math.round(Number(hpInput.value) || 5), 1, 99);
+  refreshPenalties();
   saveSetup();
 });
 
@@ -278,9 +291,9 @@ function restoreSetup() {
     saved = JSON.parse(localStorage.getItem(SETUP_KEY));
   } catch {}
   playerList.innerHTML = '';
+  if (saved?.hp && saved.v === 2) hpInput.value = saved.hp; // prima le vite, poi le penalità
   const players = saved?.players?.length >= 2 ? saved.players : [{}, {}];
   players.forEach((p) => addPlayerRow(p.name || '', p.penalty || 0));
-  if (saved?.hp && saved.v === 2) hpInput.value = saved.hp;
 }
 
 $('#btn-start').addEventListener('click', () => {
@@ -422,9 +435,9 @@ function buildDiceTray() {
   showResult(state.values);
 }
 
-/** Valore tirato, scritto piccolo sotto i dadi (coperto anche lui dalla nebbia). */
+/** Valore tirato, un numero sotto ogni dado (coperto anche lui dalla nebbia). */
 function showResult(values) {
-  $('#dice-result').textContent = values.length ? values.join(' · ') : '';
+  $('#dice-result').innerHTML = values.map((v) => `<span>${v}</span>`).join('');
 }
 
 async function rollDice() {
