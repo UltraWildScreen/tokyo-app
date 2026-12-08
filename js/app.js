@@ -507,7 +507,13 @@ function endHold() {
 }
 btnReveal.addEventListener('pointerdown', startHold);
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btnReveal.addEventListener(ev, endHold));
+// niente menu "Copia / Cerca", selezione o lente d'ingrandimento tenendo premuto
 btnReveal.addEventListener('contextmenu', (e) => e.preventDefault());
+btnReveal.addEventListener('selectstart', (e) => e.preventDefault());
+btnReveal.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+document.addEventListener('contextmenu', (e) => {
+  if (!e.target.closest('input, textarea')) e.preventDefault();
+});
 
 /* ---------------- Storico lanci ---------------- */
 

@@ -43,6 +43,19 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+/* È un'app, non una pagina: niente selezione del testo né menu "Copia / Cerca"
+   tenendo premuto (tranne nei campi in cui si scrive) */
+html {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input, textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 html, body {
   margin: 0;
   height: 100%;
@@ -634,6 +647,7 @@ svg { width: 20px; height: 20px; flex: none; }
   transform: translateY(8px);
   transition: opacity 0.35s ease 0.3s, transform 0.35s var(--ease) 0.3s;
 }
+.btn-reveal .label, .btn-reveal .fill { pointer-events: none; }
 .btn-reveal .label { position: relative; display: inline-flex; align-items: center; gap: 8px; }
 .btn-reveal .fill {
   position: absolute;
