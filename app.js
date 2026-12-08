@@ -296,8 +296,8 @@ $('#btn-start').addEventListener('click', () => {
       penalty: p.penalty,
       // la penalità riduce i punti vita di partenza
       life: Math.max(1, s.hp - p.penalty),
-      stars: 0,
     })),
+    eliminated: [], // indici dei giocatori in ordine di eliminazione
   };
   saveState();
   showGame();
@@ -305,7 +305,9 @@ $('#btn-start').addEventListener('click', () => {
 
 $('#btn-resume').addEventListener('click', () => {
   state = loadState();
-  if (state) showGame();
+  if (!state) return;
+  state.eliminated ||= [];
+  showGame();
 });
 
 /* ---------------- Navigazione ---------------- */
@@ -334,25 +336,30 @@ const scoreboard = $('#scoreboard');
 const btnScore = $('#btn-score');
 let editing = false;
 
+/** Posizione finale: il primo eliminato è ultimo, l'ultimo rimasto vivo è primo. */
+function placeOf(i) {
+  const n = state.players.length;
+  const k = state.eliminated.indexOf(i);
+  if (k !== -1) return n - k;
+  const alive = state.players.filter((p) => p.life > 0).length;
+  return alive === 1 && n > 1 ? 1 : null;
+}
+
 function renderScoreboard() {
   scoreboard.innerHTML = '';
   state.players.forEach((p, i) => {
+    const place = placeOf(i);
+    const out = p.life <= 0;
+    const winner = !out && place === 1;
     const card = document.createElement('div');
-    card.className = 'p-card' + (p.life <= 0 ? ' ko' : '');
+    card.className = 'p-card' + (out ? ' ko' : '') + (winner ? ' winner' : '');
     card.innerHTML = `
-      ${p.life <= 0 ? '<span class="ko-tag">KO</span>' : ''}
+      ${place ? `<span class="place">${winner ? '🏆 ' : ''}${place}°</span>` : ''}
       <div class="name"></div>
-      <div class="stats">
-        <div class="stat life">
-          <button type="button" class="adj" data-i="${i}" data-k="life" data-d="-1" aria-label="Meno vita">−</button>
-          <span class="label">❤️</span><span class="val">${p.life}</span>
-          <button type="button" class="adj" data-i="${i}" data-k="life" data-d="1" aria-label="Più vita">+</button>
-        </div>
-        <div class="stat star">
-          <button type="button" class="adj" data-i="${i}" data-k="stars" data-d="-1" aria-label="Meno punti">−</button>
-          <span class="label">⭐</span><span class="val">${p.stars}</span>
-          <button type="button" class="adj" data-i="${i}" data-k="stars" data-d="1" aria-label="Più punti">+</button>
-        </div>
+      <div class="stat life">
+        <button type="button" class="adj" data-i="${i}" data-d="-1" aria-label="Meno vita">−</button>
+        <span class="val">${out ? 'eliminato' : `❤️ ${p.life}`}</span>
+        <button type="button" class="adj" data-i="${i}" data-d="1" aria-label="Più vita">+</button>
       </div>
     `;
     $('.name', card).textContent = p.name;
@@ -364,8 +371,16 @@ scoreboard.addEventListener('click', (e) => {
   if (!editing) return;
   const b = e.target.closest('.adj');
   if (!b) return;
-  const p = state.players[Number(b.dataset.i)];
-  p[b.dataset.k] = Math.max(0, p[b.dataset.k] + Number(b.dataset.d));
+  const i = Number(b.dataset.i);
+  const p = state.players[i];
+  const wasOut = p.life <= 0;
+  p.life = Math.max(0, p.life + Number(b.dataset.d));
+  if (!wasOut && p.life <= 0) {
+    state.eliminated.push(i); // eliminato ora
+    if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+  } else if (wasOut && p.life > 0) {
+    state.eliminated = state.eliminated.filter((x) => x !== i); // correzione: torna in gioco
+  }
   saveState();
   renderScoreboard();
 });
@@ -467,8 +482,8 @@ $('#btn-reset-scores').addEventListener('click', () => {
   if (!confirm('Ricominciare la partita con gli stessi giocatori?')) return;
   state.players.forEach((p) => {
     p.life = Math.max(1, state.hp - p.penalty);
-    p.stars = 0;
   });
+  state.eliminated = [];
   saveState();
   renderScoreboard();
   menu.classList.add('hidden');

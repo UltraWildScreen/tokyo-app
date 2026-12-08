@@ -304,39 +304,42 @@ button { cursor: pointer; touch-action: manipulation; }
   border: 1px solid var(--line);
   transition: opacity 0.2s, border-color 0.2s;
 }
-.p-card.ko { opacity: 0.4; }
 .p-card .name {
   font-weight: 800;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   margin-bottom: 6px;
+  padding-right: 44px;
 }
-.p-card .stats { display: flex; flex-direction: column; gap: 4px; }
 .stat { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.stat .label { font-size: 1.1rem; width: 22px; text-align: center; }
 .stat .val {
   flex: 1;
-  font-size: 1.6rem;
+  font-size: 1.7rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: center;
+  color: var(--life);
 }
-.stat.life .val { color: var(--life); }
-.stat.star .val { color: var(--star); }
 .stat .adj {
-  width: 34px; height: 34px;
+  width: 38px; height: 38px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.08);
-  font-size: 1.2rem; line-height: 1;
+  font-size: 1.3rem; line-height: 1;
 }
 .stat .adj:active { background: var(--accent); }
-.p-card .ko-tag {
+.p-card .place {
   position: absolute; top: 8px; right: 10px;
-  font-size: 0.7rem; font-weight: 800;
-  color: var(--life);
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--muted);
 }
+.p-card.ko { opacity: 1; background: rgba(40, 40, 48, 0.5); }
+.p-card.ko .name { color: #6f6b7a; text-decoration: line-through; }
+.p-card.ko .val { color: #6f6b7a; font-size: 1rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.p-card.winner { border-color: var(--star); box-shadow: 0 0 24px rgba(255, 194, 61, 0.35); }
+.p-card.winner .place { color: var(--star); }
 
-.scoreboard.locked .adj { display: none; }
+.scoreboard.locked .adj { visibility: hidden; }
 .scoreboard.locked { pointer-events: none; user-select: none; }
 .scoreboard.editing .p-card { border-color: rgba(61, 220, 151, 0.5); }
 

@@ -10,8 +10,9 @@ PWA per giocare a Tokyo con gli amici senza dadi fisici: lancio dei dadi sul tel
 - Lista giocatori con nome e **penalità** (default 0, regolabile con − / +). La penalità riduce i punti vita di partenza.
 - Pulsante **+** per aggiungere giocatori, **✕** per rimuoverli (minimo 2).
 - Scelta del **dado** (per ora solo D6) e dei **punti vita iniziali**, poi **Avvia**.
-- **Schermata di gioco**: punteggi (❤️ vita, ⭐ punti) in alto, dadi in basso.
+- **Schermata di gioco**: punti vita dei giocatori in alto, dadi in basso.
   - **Doppio tap** sui dadi: dopo 1 secondo vengono lanciati.
+  - Si parte dai punti vita iniziali e si scende: chi arriva a 0 è eliminato (nome in grigio) e prende la sua posizione finale — il primo eliminato è ultimo. Vince chi resta vivo (🏆 1°).
   - Il tabellone è bloccato per evitare tocchi accidentali: premi **Segna punti** per modificarlo e **Fatto** per bloccarlo di nuovo.
   - Menu (☰): numero di dadi, ricomincia con gli stessi giocatori, nuova partita.
 - La partita viene salvata sul dispositivo e funziona offline (service worker).
