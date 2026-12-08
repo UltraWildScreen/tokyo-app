@@ -10,7 +10,7 @@ const SETUP_KEY = 'tokyo-setup-v1';
 const DICE_COUNT = 2; // per ora sempre 2 dadi
 const HISTORY_SIZE = 5;
 const FOG_DELAY_MS = 1000; // dopo il lancio, la nebbia arriva dopo 1 s
-const REVEAL_HOLD_MS = 2000; // quanto tenere premuto "Scopri"
+const REVEAL_HOLD_MS = 1000; // quanto tenere premuto "Scopri" (barra di caricamento)
 const REVEAL_SHOW_MS = 3000; // quanto restano visibili i dadi
 const PLAYER_COLORS = ['#ff3b5c', '#4d9fff', '#ffb547', '#2fd59a', '#a78bfa', '#f472b6', '#22d3ee', '#fb923c', '#a3e635', '#e879f9'];
 
@@ -474,8 +474,8 @@ function setFog(on) {
   table.classList.remove('peek', 'revealed');
 }
 
-// Tenendo premuto la scritta sparisce e la nebbia si dirada piano.
-// Dopo 2 secondi i dadi restano scoperti per 3 secondi, poi la nebbia torna.
+// Tenendo premuto la scritta sparisce e la barra si riempie in 1 secondo.
+// Solo a barra piena la nebbia si dirada: i dadi restano scoperti 3 secondi, poi torna.
 function startHold(e) {
   e.preventDefault();
   if (!table.classList.contains('fogged') || table.classList.contains('revealed')) return;

@@ -18,7 +18,7 @@ PWA per giocare a Tokyo con gli amici senza dadi fisici: dadi 3D realistici sul 
   - Le vite scendono; chi arriva a 0 è eliminato (grigio) e prende la sua posizione finale: il primo eliminato è ultimo. Vince chi resta vivo (🏆 1°).
 - In basso, sempre nel terzo inferiore dello schermo, il tavolo con i dadi 3D (three.js): luci, ombre, rimbalzi e rotolamento, con suono sintetizzato.
   - **Doppio tap** sul tavolo: i dadi tremano 1 secondo e vengono lanciati. Il più alto finisce sempre a sinistra; sotto ogni dado c'è il valore. Dal D10 in su i numeri da 1 a 9 hanno lo 0 davanti (07).
-  - 1 secondo dopo il lancio la **nebbia** copre i dadi. Tieni premuto **Scopri** (in fondo, lontano dai dadi) per 2 secondi: la nebbia si dirada e i dadi restano visibili per 3 secondi.
+  - 1 secondo dopo il lancio la **nebbia** copre i dadi. Tieni premuto **Scopri** (in fondo, lontano dai dadi) per 1 secondo: quando la barra è piena la nebbia si dirada e i dadi restano visibili per 3 secondi.
   - **Storico**: gli ultimi 5 lanci.
   - Quando togli una vita a un giocatore parte il suono del colpo.
   - Menu: suoni on/off, ricomincia con gli stessi giocatori, nuova partita.

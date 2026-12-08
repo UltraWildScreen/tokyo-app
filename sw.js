@@ -1,5 +1,5 @@
 // Service worker: per funzionare anche offline
-const CACHE = 'tokyo-v10';
+const CACHE = 'tokyo-v11';
 const ASSETS = [
   './',
   'index.html',

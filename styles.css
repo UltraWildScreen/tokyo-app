@@ -605,11 +605,11 @@ svg { width: 20px; height: 20px; flex: none; }
 }
 
 .table.fogged .fog { opacity: 1; transform: scale(1); }
-/* tenendo premuto "Scopri" la nebbia si dirada piano, in 2 secondi */
-.table.fogged.peek .fog {
+/* la nebbia si dirada solo DOPO che la barra di "Scopri" si è riempita */
+.table.fogged.revealed .fog {
   opacity: 0;
   transform: scale(1.3);
-  transition: opacity 2s linear, transform 2s ease-out;
+  transition: opacity 0.5s ease-out, transform 0.7s ease-out;
 }
 
 /* ---------------- Tasto Scopri (in basso, lontano dai dadi) ---------------- */
@@ -644,7 +644,7 @@ svg { width: 20px; height: 20px; flex: none; }
 }
 .table.fogged .btn-reveal { opacity: 1; pointer-events: auto; transform: none; }
 .table.fogged.peek .btn-reveal .label { opacity: 0; } /* la scritta sparisce subito */
-.table.fogged.peek .btn-reveal .fill { transform: scaleX(1); transition: transform 2s linear; }
+.table.fogged.peek .btn-reveal .fill { transform: scaleX(1); transition: transform 1s linear; }
 .table.fogged.revealed .btn-reveal { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
 
 /* =========================================================
