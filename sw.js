@@ -1,5 +1,5 @@
 // Service worker: per funzionare anche offline
-const CACHE = 'tokyo-v13';
+const CACHE = 'tokyo-v14';
 const ASSETS = [
   './',
   'index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   'js/sound.js',
   'js/fireworks.js',
   'sounds/hit.mp3',
+  'sounds/death.mp3',
   'vendor/three-lite.js',
   'fonts/outfit-latin-wght-normal.woff2',
   'fonts/outfit-latin-ext-wght-normal.woff2',

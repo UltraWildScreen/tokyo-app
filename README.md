@@ -20,7 +20,7 @@ PWA per giocare a Tokyo con gli amici senza dadi fisici: dadi 3D realistici sul 
   - **Doppio tap** sul tavolo: i dadi vengono raccolti (spariscono sotto la nebbia, il tiro precedente non si rivede) e dopo 1 secondo vengono lanciati. Il più alto finisce sempre a sinistra; sotto ogni dado c'è il valore. Dal D10 in su i numeri da 1 a 9 hanno lo 0 davanti (07).
   - 1 secondo dopo il lancio la **nebbia** copre i dadi. Tieni premuto **Scopri** (in fondo, lontano dai dadi) per 1 secondo: quando la barra è piena la nebbia si dirada e i dadi restano visibili per 3 secondi. Se esce la coppia **2 e 1**, partono i fuochi d'artificio.
   - **Storico**: gli ultimi 5 lanci.
-  - Quando togli una vita a un giocatore parte il suono del colpo.
+  - Quando togli una vita a un giocatore parte il suono del colpo; quando arriva a 0 vite, quello dell'eliminazione.
   - Menu: suoni on/off, ricomincia con gli stessi giocatori, nuova partita.
 - La partita resta salvata sul dispositivo e l'app funziona offline.
 

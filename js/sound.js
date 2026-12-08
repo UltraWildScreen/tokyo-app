@@ -4,9 +4,25 @@ const KEY = 'tokyo-sound';
 let ctx = null;
 let noise = null;
 
-// Suono quando un giocatore perde una vita: scaricato subito, decodificato al primo uso
-const hitData = fetch('sounds/hit.mp3').then((r) => r.arrayBuffer()).catch(() => null);
-let hitBuffer = null;
+// Suoni dei giocatori: scaricati subito, decodificati al primo uso
+const load = (url) => fetch(url).then((r) => r.arrayBuffer()).catch(() => null);
+const clips = {
+  hit: { data: load('sounds/hit.mp3'), buffer: null }, // perde una vita
+  death: { data: load('sounds/death.mp3'), buffer: null }, // arriva a 0 vite
+};
+
+async function playClip(name) {
+  const c = clips[name];
+  if (!c.buffer) {
+    const data = await c.data;
+    if (!data) return;
+    c.buffer = await ctx.decodeAudioData(data.slice(0));
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = c.buffer;
+  src.connect(ctx.destination);
+  src.start();
+}
 
 export const sound = {
   get enabled() {
@@ -37,15 +53,16 @@ export const sound = {
     this.unlock();
     if (!this.enabled || !ctx) return;
     try {
-      if (!hitBuffer) {
-        const data = await hitData;
-        if (!data) return;
-        hitBuffer = await ctx.decodeAudioData(data.slice(0));
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = hitBuffer;
-      src.connect(ctx.destination);
-      src.start();
+      await playClip('hit');
+    } catch {}
+  },
+
+  /** Suono dell'eliminazione quando un giocatore arriva a 0 vite. */
+  async death() {
+    this.unlock();
+    if (!this.enabled || !ctx) return;
+    try {
+      await playClip('death');
     } catch {}
   },
 
