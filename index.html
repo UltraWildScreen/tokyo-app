@@ -47,7 +47,7 @@
             <span>Punti vita iniziali</span>
             <div class="stepper">
               <button type="button" class="step" data-hp="-1" aria-label="Meno vita">−</button>
-              <input id="opt-hp" type="number" inputmode="numeric" min="1" max="99" value="10" />
+              <input id="opt-hp" type="number" inputmode="numeric" min="1" max="99" value="5" />
               <button type="button" class="step" data-hp="1" aria-label="Più vita">+</button>
             </div>
           </div>
@@ -64,13 +64,23 @@
     <div class="game-top">
       <div class="game-bar">
         <button id="btn-menu" class="btn-icon" type="button" aria-label="Menu">☰</button>
-        <button id="btn-score" class="btn-score" type="button">Segna punti</button>
+        <div class="bar-right">
+          <button id="btn-history" class="btn-icon btn-history" type="button">Storico lanci</button>
+          <button id="btn-score" class="btn-score" type="button">Segna punti</button>
+        </div>
       </div>
       <div id="scoreboard" class="scoreboard locked"></div>
     </div>
 
     <div id="dice-area" class="dice-area">
-      <div id="dice-tray" class="dice-tray"></div>
+      <div class="dice-stage">
+        <div id="dice-tray" class="dice-tray"></div>
+        <div id="fog" class="fog" aria-hidden="true">
+          <span class="cloud c1"></span><span class="cloud c2"></span>
+          <span class="cloud c3"></span><span class="cloud c4"></span>
+        </div>
+        <button id="btn-reveal" class="btn-reveal" type="button">Scopri</button>
+      </div>
       <p id="dice-hint" class="dice-hint">Doppio tap per lanciare</p>
     </div>
   </section>
@@ -82,6 +92,15 @@
       <button id="btn-reset-scores" class="btn-ghost" type="button">Ricomincia (stessi giocatori)</button>
       <button id="btn-new-game" class="btn-ghost danger" type="button">Nuova partita</button>
       <button id="btn-close-menu" class="btn-primary" type="button">Chiudi</button>
+    </div>
+  </div>
+
+  <!-- ============ STORICO LANCI ============ -->
+  <div id="history" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2>Storico lanci</h2>
+      <ol id="history-list" class="history-list"></ol>
+      <button id="btn-close-history" class="btn-primary" type="button">Chiudi</button>
     </div>
   </div>
 

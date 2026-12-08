@@ -400,3 +400,102 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .modal-box h2 { margin: 0 0 14px; }
 .modal-box .option { margin-bottom: 8px; }
+
+/* ================= STORICO ================= */
+.bar-right { display: flex; gap: 8px; }
+.btn-history { width: auto; padding: 0 14px; font-size: 0.9rem; font-weight: 600; }
+
+.history-list { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.history-list li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.history-list li:first-child { background: rgba(255, 61, 127, 0.15); }
+.history-list .h-n { width: 52px; color: var(--muted); font-size: 0.85rem; }
+.history-list .h-dice { flex: 1; display: flex; gap: 8px; }
+.history-list .h-dice b {
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: #fff; color: #15102a;
+  font-size: 1.1rem;
+}
+.history-list .h-time { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.history-list .empty { color: var(--muted); justify-content: center; }
+
+/* ================= LIVELLO MASSIMO VITE ================= */
+.stat .adj:disabled { opacity: 0.25; }
+
+/* ================= NEBBIA ================= */
+.dice-stage {
+  position: relative;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fog {
+  position: absolute;
+  inset: -50px -40px;
+  border-radius: 40px;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.85);
+  background: radial-gradient(ellipse at center, rgb(118, 108, 150) 0%, rgb(92, 82, 122) 62%, rgba(60, 52, 85, 0) 80%);
+  filter: blur(10px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.fog .cloud {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 215, 240, 0.55) 0%, rgba(220, 215, 240, 0) 70%);
+  filter: blur(6px);
+  animation: drift 7s ease-in-out infinite alternate;
+}
+.fog .c1 { width: 60%; height: 70%; left: 0; top: 5%; }
+.fog .c2 { width: 55%; height: 65%; right: 0; top: 25%; animation-duration: 9s; animation-direction: alternate-reverse; }
+.fog .c3 { width: 45%; height: 50%; left: 25%; top: -5%; animation-duration: 6s; }
+.fog .c4 { width: 50%; height: 55%; left: 20%; bottom: -5%; animation-duration: 8s; animation-direction: alternate-reverse; }
+@keyframes drift {
+  from { transform: translate(-8%, -4%) scale(1); }
+  to { transform: translate(8%, 5%) scale(1.15); }
+}
+
+/* arrivo della nebbia: lento e avvolgente */
+.dice-area.fogged .fog {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 1.4s ease, transform 1.6s ease;
+}
+/* tenendo premuto "Scopri" la nebbia si dirada */
+.dice-area.fogged.peek .fog {
+  opacity: 0;
+  transform: scale(1.25);
+  transition: opacity 0.6s ease, transform 0.8s ease;
+}
+
+.btn-reveal {
+  position: absolute;
+  left: 50%; top: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+  padding: 14px 26px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(20, 16, 31, 0.55);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease 0.8s, scale 0.15s;
+}
+.dice-area.fogged .btn-reveal { opacity: 1; pointer-events: auto; }
+.dice-area.fogged.peek .btn-reveal { opacity: 0.35; scale: 0.95; transition: opacity 0.2s, scale 0.15s; }

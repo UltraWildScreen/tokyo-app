@@ -248,7 +248,7 @@ document.querySelectorAll('[data-hp]').forEach((b) =>
   }),
 );
 hpInput.addEventListener('change', () => {
-  hpInput.value = clamp(Math.round(Number(hpInput.value) || 10), 1, 99);
+  hpInput.value = clamp(Math.round(Number(hpInput.value) || 5), 1, 99);
   saveSetup();
 });
 
@@ -259,7 +259,7 @@ function readSetup() {
       placeholder: `Giocatore ${i + 1}`,
       penalty: Number(li.dataset.penalty) || 0,
     })),
-    hp: clamp(Number(hpInput.value) || 10, 1, 99),
+    hp: clamp(Number(hpInput.value) || 5, 1, 99),
     die: Number($('#opt-die').value) || 6,
   };
 }
@@ -268,7 +268,7 @@ function saveSetup() {
   const s = readSetup();
   localStorage.setItem(
     SETUP_KEY,
-    JSON.stringify({ players: s.players.map(({ name, penalty }) => ({ name, penalty })), hp: s.hp, die: s.die }),
+    JSON.stringify({ players: s.players.map(({ name, penalty }) => ({ name, penalty })), hp: s.hp, die: s.die, v: 2 }),
   );
 }
 
@@ -280,7 +280,7 @@ function restoreSetup() {
   playerList.innerHTML = '';
   const players = saved?.players?.length >= 2 ? saved.players : [{}, {}];
   players.forEach((p) => addPlayerRow(p.name || '', p.penalty || 0));
-  if (saved?.hp) hpInput.value = saved.hp;
+  if (saved?.hp && saved.v === 2) hpInput.value = saved.hp;
 }
 
 $('#btn-start').addEventListener('click', () => {
@@ -290,6 +290,7 @@ $('#btn-start').addEventListener('click', () => {
     hp: s.hp,
     die: s.die,
     values: [],
+    history: [], // ultimi lanci, il più recente per primo
     players: s.players.map((p) => ({
       name: p.name || p.placeholder,
       penalty: p.penalty,
@@ -306,6 +307,7 @@ $('#btn-resume').addEventListener('click', () => {
   state = loadState();
   if (!state) return;
   state.eliminated ||= [];
+  state.history ||= [];
   showGame();
 });
 
@@ -327,6 +329,7 @@ function showGame() {
   showScreen('screen-game');
   renderScoreboard();
   buildDiceTray();
+  setFog(state.values.length > 0);
 }
 
 /* ---------------- Tabellone punteggi ---------------- */
@@ -350,6 +353,7 @@ function renderScoreboard() {
     const place = placeOf(i);
     const out = p.life <= 0;
     const winner = !out && place === 1;
+    const atMax = p.life >= state.hp;
     const card = document.createElement('div');
     card.className = 'p-card' + (out ? ' ko' : '') + (winner ? ' winner' : '');
     card.innerHTML = `
@@ -358,7 +362,7 @@ function renderScoreboard() {
       <div class="stat life">
         <button type="button" class="adj" data-i="${i}" data-d="-1" aria-label="Meno vita">−</button>
         <span class="val">${out ? 'eliminato' : `❤️ ${p.life}`}</span>
-        <button type="button" class="adj" data-i="${i}" data-d="1" aria-label="Più vita">+</button>
+        <button type="button" class="adj" data-i="${i}" data-d="1" aria-label="Più vita" ${atMax ? 'disabled' : ''}>+</button>
       </div>
     `;
     $('.name', card).textContent = p.name;
@@ -373,7 +377,8 @@ scoreboard.addEventListener('click', (e) => {
   const i = Number(b.dataset.i);
   const p = state.players[i];
   const wasOut = p.life <= 0;
-  p.life = Math.max(0, p.life + Number(b.dataset.d));
+  // non si può superare il massimo di vite stabilito all'inizio
+  p.life = clamp(p.life + Number(b.dataset.d), 0, state.hp);
   if (!wasOut && p.life <= 0) {
     state.eliminated.push(i); // eliminato ora
     if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
@@ -427,22 +432,87 @@ async function rollDice() {
 
   gameDice.forEach((d) => d.classList.remove('wobble'));
   diceHint.textContent = '';
-  const values = gameDice.map(() => randInt(1, state.die));
+  setFog(false);
+  // il dado più alto sempre a sinistra, il più basso a destra
+  const values = gameDice.map(() => randInt(1, state.die)).sort((a, b) => b - a);
   await Promise.all(
     gameDice.map((d, i) => wait(i * 60).then(() => spinDie(d, values[i], rand(900, 1300)))),
   );
   state.values = values;
+  state.history.unshift({ values, at: Date.now() });
+  state.history.length = Math.min(state.history.length, HISTORY_SIZE);
   saveState();
   if (navigator.vibrate) navigator.vibrate(30);
   diceArea.classList.remove('armed');
   diceHint.textContent = HINT;
   rolling = false;
+
+  // dopo 2 secondi la nebbia copre il tiro
+  const myRoll = ++rollId;
+  await wait(2000);
+  if (myRoll === rollId && !rolling) setFog(true);
 }
+
+/* ---------------- Nebbia ---------------- */
+
+const fog = $('#fog');
+const btnReveal = $('#btn-reveal');
+let rollId = 0;
+
+function setFog(on) {
+  diceArea.classList.toggle('fogged', on);
+  diceArea.classList.remove('peek');
+}
+
+// "Scopri": la nebbia si dirada solo finché il tasto resta premuto
+const peek = (on) => (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!diceArea.classList.contains('fogged')) return;
+  diceArea.classList.toggle('peek', on);
+  if (on) btnReveal.setPointerCapture?.(e.pointerId);
+};
+btnReveal.addEventListener('pointerdown', peek(true));
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btnReveal.addEventListener(ev, peek(false)));
+btnReveal.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ---------------- Storico lanci ---------------- */
+
+const HISTORY_SIZE = 5;
+const historyModal = $('#history');
+const historyList = $('#history-list');
+
+function renderHistory() {
+  historyList.innerHTML = '';
+  if (!state.history.length) {
+    historyList.innerHTML = '<li class="empty">Nessun lancio ancora</li>';
+    return;
+  }
+  state.history.forEach((h, i) => {
+    const li = document.createElement('li');
+    const time = new Date(h.at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    li.innerHTML = `
+      <span class="h-n">${i === 0 ? 'Ultimo' : `${i + 1}°`}</span>
+      <span class="h-dice">${h.values.map((v) => `<b>${v}</b>`).join('')}</span>
+      <span class="h-time">${time}</span>`;
+    historyList.appendChild(li);
+  });
+}
+
+$('#btn-history').addEventListener('click', () => {
+  renderHistory();
+  historyModal.classList.remove('hidden');
+});
+$('#btn-close-history').addEventListener('click', () => historyModal.classList.add('hidden'));
+historyModal.addEventListener('click', (e) => {
+  if (e.target === historyModal) historyModal.classList.add('hidden');
+});
 
 // Rilevamento doppio tap affidabile anche su mobile
 let lastTap = { t: 0, x: 0, y: 0 };
 diceArea.addEventListener('pointerup', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.target.closest('#btn-reveal')) return;
   const now = performance.now();
   const near = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40;
   if (now - lastTap.t < 350 && near) {
@@ -469,6 +539,9 @@ $('#btn-reset-scores').addEventListener('click', () => {
     p.life = Math.max(1, state.hp - p.penalty);
   });
   state.eliminated = [];
+  state.values = [];
+  state.history = [];
+  setFog(false);
   saveState();
   renderScoreboard();
   menu.classList.add('hidden');
