@@ -292,19 +292,45 @@ export class DiceScene {
   }
 
   /** Imposta tipo e numero di dadi. */
-  setDice(sides, count) {
-    this.dice.forEach((d) => this.scene.remove(d.mesh));
+  setDice(sides, count, { keepPositions = false } = {}) {
+    // eventuali animazioni in corso sui vecchi dadi si chiudono subito
+    this.anims.forEach((a) => a.resolve());
+    this.anims = [];
+    const old = this.dice;
+    old.forEach((d) => this.scene.remove(d.mesh));
     const model = (this.model = buildModel(sides, this.maxAniso));
     this.dice = Array.from({ length: count }, (_, i) => {
       const mesh = new T.Mesh(model.geo, model.mat);
       mesh.castShadow = true;
       this.scene.add(mesh);
-      const pos = this.slot(i, count);
+      const pos = keepPositions && old[i] ? old[i].pos.clone() : this.slot(i, count);
       pos.y = model.rest;
+      const v = 1 + Math.floor(Math.random() * sides);
+      const q = restingQuaternion(model, v, rand(-0.4, 0.4));
       mesh.position.copy(pos);
-      return { mesh, pos, q: new T.Quaternion(), value: 1 };
+      mesh.quaternion.copy(q);
+      return { mesh, pos, q, value: v };
     });
     this.render();
+  }
+
+  /**
+   * "Raccoglie" i dadi: si sollevano girando velocissimi ed escono dal fondo
+   * del tavolo, così il tiro precedente non si può più leggere.
+   */
+  gather(duration = 500) {
+    const promises = this.dice.map((d, i) => {
+      const from = d.mesh.position.clone();
+      // bassi e veloci verso il fondo del tavolo (non verso la telecamera)
+      const to = new T.Vector3(from.x * 0.6, 0.9, this._view.h * 0.75 + 1.5);
+      const axis = new T.Vector3(rand(-1, 1), rand(-0.3, 0.3), rand(-1, 1)).normalize();
+      const q0 = d.mesh.quaternion.clone();
+      return new Promise((resolve) => {
+        this.anims.push({ kind: 'gather', d, from, to, axis, q0, duration, start: performance.now() + i * 40, resolve });
+        this.start();
+      });
+    });
+    return Promise.all(promises);
   }
 
   /** Posizione di riposo dell'i-esimo dado (in fila, centrati). */
@@ -360,6 +386,7 @@ export class DiceScene {
       const turns = rand(2.2, 3.4) * Math.PI * 2;
       const wobbleAxis = new T.Vector3(rand(-1, 1), 0, rand(-1, 1)).normalize();
       const qf = restingQuaternion(this.model, v, rand(-0.2, 0.2));
+      d.mesh.visible = true;
       const duration = opts.duration ?? rand(1350, 1650);
       d.value = v;
       return new Promise((resolve) => {
@@ -408,6 +435,19 @@ export class DiceScene {
       if (now < a.start) return true; // non ancora partito (ritardo tra un dado e l'altro)
       const t = Math.min(1, (now - a.start) / a.duration);
       const { d } = a;
+      if (a.kind === 'gather') {
+        // accelera verso l'alto e fuori dal tavolo, ruotando sempre più veloce
+        const e = t * t;
+        d.mesh.position.lerpVectors(a.from, a.to, e);
+        d.mesh.position.y = a.from.y + (a.to.y - a.from.y) * Math.sin((t * Math.PI) / 2);
+        d.mesh.quaternion.copy(a.q0).premultiply(new T.Quaternion().setFromAxisAngle(a.axis, (0.6 + 6 * e) * Math.PI * t));
+        if (t >= 1) {
+          d.mesh.visible = false;
+          a.resolve();
+          return false;
+        }
+        return true;
+      }
       // rotazione: tanti giri che rallentano fino alla faccia finale
       const k = easeOutCubic(Math.min(1, t / 0.88));
       qTmp.setFromAxisAngle(a.axis, a.turns * (1 - k));
@@ -475,12 +515,13 @@ export class DiceScene {
   }
 
   /** Punto casuale sul tavolo visibile, con un margine. */
-  randomPoint(minX, maxX, margin = 0.9) {
+  randomPoint(minX, maxX, margin = 0.9, topFree = 0) {
     const v = this._view;
     return new T.Vector3(
       rand(Math.max(minX, -v.w / 2 + margin), Math.min(maxX, v.w / 2 - margin)),
       0,
-      rand(-v.h / 2 + margin, v.h / 2 - margin),
+      // topFree: quota dell'altezza in alto da lasciare libera (es. il titolo)
+      rand(-v.h / 2 + Math.max(margin, v.h * topFree), v.h / 2 - margin),
     );
   }
 }

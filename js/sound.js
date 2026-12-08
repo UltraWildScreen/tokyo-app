@@ -49,6 +49,25 @@ export const sound = {
     } catch {}
   },
 
+  /** Botto di un fuoco d'artificio. */
+  pop() {
+    if (!this.enabled || !ctx || !noise) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    src.playbackRate.value = 0.35 + Math.random() * 0.2;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 900 + Math.random() * 700;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    src.connect(lp).connect(g).connect(ctx.destination);
+    src.start(t);
+    src.stop(t + 0.4);
+  },
+
   /** "Toc" del dado che colpisce il tavolo; strength 0–1. */
   clack(strength = 1) {
     if (!this.enabled || !ctx || !noise) return;

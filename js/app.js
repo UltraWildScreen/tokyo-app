@@ -4,6 +4,7 @@
 
 import { DiceScene, formatValue } from './dice3d.js';
 import { sound } from './sound.js';
+import { fireworks } from './fireworks.js';
 
 const STORAGE_KEY = 'tokyo-state-v1';
 const SETUP_KEY = 'tokyo-setup-v1';
@@ -163,6 +164,8 @@ $('#btn-add-player').addEventListener('click', () => {
 function selectDie(sides) {
   $$('button', dieGroup).forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.die) === sides)));
   dieGroup.dataset.value = sides;
+  // lo sfondo usa lo stesso tipo di dado scelto
+  if (bgScene && bgScene.model?.sides !== sides) bgScene.setDice(sides, 2, { keepPositions: true });
 }
 dieGroup.addEventListener('click', (e) => {
   const b = e.target.closest('[data-die]');
@@ -251,9 +254,10 @@ let bgRunning = false;
 function initBackground() {
   if (bgScene) return;
   bgScene = new DiceScene($('#bg-dice'), { viewHeight: 10, minViewWidth: 5.6, tilt: 6 });
-  bgScene.setDice(6, 2);
+  const sides = Number(dieGroup.dataset.value) || 6;
+  bgScene.setDice(sides, 2);
   const v = bgScene.view;
-  bgScene.show([randInt(1, 6), randInt(1, 6)]);
+  bgScene.show([randInt(1, sides), randInt(1, sides)]);
   bgScene.dice[0].mesh.position.set(-v.w / 4, bgScene.model.rest, v.h * 0.28);
   bgScene.dice[1].mesh.position.set(v.w / 4, bgScene.model.rest, v.h * 0.18);
   bgScene.dice.forEach((d) => d.pos.copy(d.mesh.position));
@@ -266,9 +270,11 @@ async function runBackground() {
   await wait(500);
   while (bgRunning && bgScene) {
     const v = bgScene.view;
-    const targets = [bgScene.randomPoint(-v.w / 2, -0.6, 1), bgScene.randomPoint(0.6, v.w / 2, 1)];
+    // i dadi restano lontani dal titolo (fascia alta dello schermo)
+    const targets = [bgScene.randomPoint(-v.w / 2, -0.6, 1, 0.26), bgScene.randomPoint(0.6, v.w / 2, 1, 0.26)];
     const from = bgScene.dice.map((d) => d.pos.clone());
-    await bgScene.roll([randInt(1, 6), randInt(1, 6)], { targets, from, hop: true, height: rand(1.6, 2.4), duration: rand(1300, 1600) });
+    const sides = bgScene.model.sides;
+    await bgScene.roll([randInt(1, sides), randInt(1, sides)], { targets, from, hop: true, height: rand(1.6, 2.4), duration: rand(1300, 1600) });
     await wait(2000); // restano fermi 2 secondi, poi si rilanciano
   }
 }
@@ -420,14 +426,15 @@ async function rollDice() {
   rolling = true;
   rollId++;
   sound.unlock();
-  setFog(false);
   labels.classList.add('hide');
   status.textContent = 'Pronti…';
-  gameScene.setShake(true);
+  // i dadi vengono "raccolti" (volano via girando) mentre la nebbia si apre:
+  // il tiro precedente non si rivede
+  // la nebbia si apre solo quando i dadi sono già fuori dal tavolo
+  const gathered = gameScene.gather(500).then(() => setFog(false));
 
-  await wait(1000); // attesa di 1 secondo prima del lancio
+  await Promise.all([gathered, wait(1000)]); // 1 secondo prima del lancio
 
-  gameScene.setShake(false);
   status.textContent = '';
   // il dado più alto sempre a sinistra, il più basso a destra
   const values = Array.from({ length: DICE_COUNT }, () => randInt(1, state.die)).sort((a, b) => b - a);
@@ -484,6 +491,12 @@ function startHold(e) {
   holdTimer = setTimeout(() => {
     table.classList.add('revealed');
     navigator.vibrate?.(20);
+    // 2 e 1: fuochi d'artificio!
+    const [hi, lo] = state.values;
+    if (state.values.length === 2 && hi === 2 && lo === 1) {
+      sound.unlock();
+      fireworks(4500, { onBurst: () => sound.pop() });
+    }
     showTimer = setTimeout(() => setFog(true), REVEAL_SHOW_MS);
   }, REVEAL_HOLD_MS);
 }
