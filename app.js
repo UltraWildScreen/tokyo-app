@@ -419,6 +419,12 @@ function buildDiceTray() {
     gameDice.push(die);
   }
   diceHint.textContent = HINT;
+  showResult(state.values);
+}
+
+/** Valore tirato, scritto piccolo sotto i dadi (coperto anche lui dalla nebbia). */
+function showResult(values) {
+  $('#dice-result').textContent = values.length ? values.join(' · ') : '';
 }
 
 async function rollDice() {
@@ -433,12 +439,14 @@ async function rollDice() {
   gameDice.forEach((d) => d.classList.remove('wobble'));
   diceHint.textContent = '';
   setFog(false);
+  showResult([]);
   // il dado più alto sempre a sinistra, il più basso a destra
   const values = gameDice.map(() => randInt(1, state.die)).sort((a, b) => b - a);
   await Promise.all(
     gameDice.map((d, i) => wait(i * 60).then(() => spinDie(d, values[i], rand(900, 1300)))),
   );
   state.values = values;
+  showResult(values);
   state.history.unshift({ values, at: Date.now() });
   state.history.length = Math.min(state.history.length, HISTORY_SIZE);
   saveState();

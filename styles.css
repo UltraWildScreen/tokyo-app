@@ -433,6 +433,7 @@ button { cursor: pointer; touch-action: manipulation; }
   position: relative;
   padding: 24px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
@@ -502,3 +503,18 @@ button { cursor: pointer; touch-action: manipulation; }
 .dice-area.fogged .btn-reveal { opacity: 1; pointer-events: auto; }
 .dice-area.fogged.peek .btn-reveal { opacity: 0; transition: none; } /* la scritta sparisce subito */
 .dice-area.fogged.revealed .btn-reveal { pointer-events: none; }
+
+/* ================= VALORE TIRATO ================= */
+.dice-result {
+  margin: 14px 0 0;
+  min-height: 1.3em;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.4s;
+}
+/* sotto la nebbia il valore è nascosto e riappare insieme ai dadi */
+.dice-area.fogged .dice-result { opacity: 0; transition: opacity 1s; }
+.dice-area.fogged.peek .dice-result { opacity: 1; transition: opacity 2s linear; }
