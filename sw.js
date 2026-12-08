@@ -1,10 +1,15 @@
 // Service worker: per funzionare anche offline
-const CACHE = 'tokyo-v8';
+const CACHE = 'tokyo-v9';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
-  'app.js',
+  'js/app.js',
+  'js/dice3d.js',
+  'js/sound.js',
+  'vendor/three-lite.js',
+  'fonts/outfit-latin-wght-normal.woff2',
+  'fonts/outfit-latin-ext-wght-normal.woff2',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/icon-192.png',

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <meta name="theme-color" content="#14101f" />
+  <meta name="theme-color" content="#0b0a12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tokyo" />
   <meta name="description" content="Tokyo – quando dimentichi i dadi a casa" />
@@ -12,103 +13,151 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preload" href="fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Icone -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></g></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.2 4 7.2 4c2.1 0 3.6 1.1 4.8 2.7C13.2 5.1 14.7 4 16.8 4c4 0 6.3 4.2 4.8 7.7C19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v3a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 12v4M8.5 20h7M9.5 16h5v4h-5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></g></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.6"/><path d="M20 3v5.6h-5.6"/></g></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  </svg>
+
   <!-- ============ SCHERMATA INIZIALE ============ -->
   <section id="screen-setup" class="screen active">
-    <div class="bg-dice" aria-hidden="true">
-      <div class="bg-die-wrap" id="bg-die-1"></div>
-      <div class="bg-die-wrap" id="bg-die-2"></div>
-    </div>
+    <div id="bg-dice" class="bg-dice" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
 
-    <div class="setup-content">
-      <header class="title-block">
-        <h1>Tokyo</h1>
-        <p class="subtitle">quando dimentichi i dadi a casa</p>
+    <div class="setup-scroll">
+      <header class="hero">
+        <span class="kanji" aria-hidden="true">東京</span>
+        <h1 class="wordmark">Tokyo</h1>
+        <p class="tagline">quando dimentichi i dadi a casa</p>
       </header>
 
-      <div class="card">
-        <div class="list-head">
-          <span>Giocatori</span>
-          <span>Penalità</span>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Giocatori</h2>
+          <span class="panel-hint">Penalità</span>
         </div>
         <ul id="player-list" class="player-list"></ul>
-        <button id="btn-add-player" class="btn-add" type="button" aria-label="Aggiungi giocatore">+</button>
+        <button id="btn-add-player" class="btn-add" type="button">
+          <svg><use href="#i-plus"/></svg><span>Aggiungi giocatore</span>
+        </button>
+      </div>
 
-        <div class="options">
-          <label class="option">
-            <span>Dado</span>
-            <select id="opt-die">
-              <option value="6" selected>D6</option>
-              <option value="8">D8</option>
-              <option value="10">D10</option>
-              <option value="12">D12</option>
-              <option value="20">D20</option>
-            </select>
-          </label>
-          <div class="option">
-            <span>Punti vita iniziali</span>
-            <div class="stepper">
-              <button type="button" class="step" data-hp="-1" aria-label="Meno vita">−</button>
-              <input id="opt-hp" type="number" inputmode="numeric" min="1" max="99" value="5" />
-              <button type="button" class="step" data-hp="1" aria-label="Più vita">+</button>
-            </div>
+      <div class="panel">
+        <div class="field">
+          <span class="field-label">Dado</span>
+          <div id="opt-die" class="segmented" role="radiogroup" aria-label="Tipo di dado">
+            <button type="button" role="radio" data-die="6">D6</button>
+            <button type="button" role="radio" data-die="8">D8</button>
+            <button type="button" role="radio" data-die="10">D10</button>
+            <button type="button" role="radio" data-die="12">D12</button>
+            <button type="button" role="radio" data-die="20">D20</button>
           </div>
         </div>
+        <div class="field row">
+          <span class="field-label">Punti vita iniziali</span>
+          <div class="stepper big">
+            <button type="button" class="step" data-hp="-1" aria-label="Meno vite"><svg><use href="#i-minus"/></svg></button>
+            <input id="opt-hp" type="number" inputmode="numeric" min="1" max="99" value="5" aria-label="Punti vita iniziali" />
+            <button type="button" class="step" data-hp="1" aria-label="Più vite"><svg><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+      </div>
 
-        <button id="btn-start" class="btn-primary" type="button">Avvia</button>
-        <button id="btn-resume" class="btn-ghost hidden" type="button">Riprendi partita</button>
+      <div class="cta">
+        <button id="btn-start" class="btn-primary" type="button"><svg><use href="#i-play"/></svg>Avvia</button>
+        <button id="btn-resume" class="btn-secondary hidden" type="button">Riprendi partita</button>
       </div>
     </div>
   </section>
 
   <!-- ============ SCHERMATA DI GIOCO ============ -->
   <section id="screen-game" class="screen">
-    <div class="game-top">
-      <div class="game-bar">
-        <button id="btn-menu" class="btn-icon" type="button" aria-label="Menu">☰</button>
-        <div class="bar-right">
-          <button id="btn-history" class="btn-icon btn-history" type="button">Storico lanci</button>
-          <button id="btn-score" class="btn-score" type="button">Segna punti</button>
-        </div>
+    <header class="topbar">
+      <button id="btn-menu" class="icon-btn" type="button" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+      <span class="topbar-title">Tokyo</span>
+      <div class="topbar-actions">
+        <button id="btn-history" class="chip-btn" type="button"><svg><use href="#i-history"/></svg><span>Storico</span></button>
+        <button id="btn-score" class="chip-btn accent" type="button"><svg><use href="#i-edit"/></svg><span>Segna punti</span></button>
       </div>
+    </header>
+
+    <div class="board-wrap">
       <div id="scoreboard" class="scoreboard locked"></div>
     </div>
 
-    <div id="dice-area" class="dice-area">
-      <div class="dice-stage">
-        <div id="dice-tray" class="dice-tray"></div>
-        <p id="dice-result" class="dice-result"></p>
-        <div id="fog" class="fog" aria-hidden="true">
-          <span class="cloud c1"></span><span class="cloud c2"></span>
-          <span class="cloud c3"></span><span class="cloud c4"></span>
-        </div>
-        <button id="btn-reveal" class="btn-reveal" type="button">Scopri</button>
+    <div id="table" class="table">
+      <div id="dice-area" class="dice-area">
+        <div id="dice-3d" class="dice-3d"></div>
+        <div id="dice-labels" class="dice-labels"></div>
+        <p id="dice-status" class="dice-status"></p>
       </div>
-      <p id="dice-hint" class="dice-hint">Doppio tap per lanciare</p>
+      <div id="fog" class="fog" aria-hidden="true">
+        <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+        <span class="cloud c4"></span><span class="cloud c5"></span>
+      </div>
+      <div class="controls">
+        <p id="dice-hint" class="dice-hint">Doppio tap sul tavolo per lanciare</p>
+        <button id="btn-reveal" class="btn-reveal" type="button">
+          <span class="fill"></span>
+          <span class="label"><svg><use href="#i-eye"/></svg>Tieni premuto per scoprire</span>
+        </button>
+      </div>
     </div>
   </section>
 
   <!-- ============ MENU ============ -->
-  <div id="menu" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <h2>Menu</h2>
-      <button id="btn-reset-scores" class="btn-ghost" type="button">Ricomincia (stessi giocatori)</button>
-      <button id="btn-new-game" class="btn-ghost danger" type="button">Nuova partita</button>
-      <button id="btn-close-menu" class="btn-primary" type="button">Chiudi</button>
+  <div id="menu" class="sheet-backdrop hidden">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="sheet-grip"></div>
+      <h2 id="menu-title">Menu</h2>
+      <button id="btn-sound" class="list-btn" type="button">
+        <svg><use href="#i-sound"/></svg><span>Suoni dei dadi</span><span class="toggle" id="sound-toggle"></span>
+      </button>
+      <button id="btn-reset-scores" class="list-btn" type="button"><svg><use href="#i-restart"/></svg><span>Ricomincia con gli stessi giocatori</span></button>
+      <button id="btn-new-game" class="list-btn danger" type="button"><svg><use href="#i-exit"/></svg><span>Nuova partita</span></button>
+      <button class="btn-secondary" data-close type="button">Chiudi</button>
     </div>
   </div>
 
   <!-- ============ STORICO LANCI ============ -->
-  <div id="history" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <h2>Storico lanci</h2>
+  <div id="history" class="sheet-backdrop hidden">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="history-title">
+      <div class="sheet-grip"></div>
+      <h2 id="history-title">Storico lanci</h2>
       <ol id="history-list" class="history-list"></ol>
-      <button id="btn-close-history" class="btn-primary" type="button">Chiudi</button>
+      <button class="btn-secondary" data-close type="button">Chiudi</button>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- ============ CONFERMA ============ -->
+  <div id="confirm" class="sheet-backdrop hidden">
+    <div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="sheet-grip"></div>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text" class="sheet-text"></p>
+      <div class="sheet-actions">
+        <button id="confirm-no" class="btn-secondary" type="button">Annulla</button>
+        <button id="confirm-yes" class="btn-primary" type="button">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
