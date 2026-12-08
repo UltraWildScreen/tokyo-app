@@ -314,6 +314,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .stat .val {
   flex: 1;
   font-size: 1.7rem;
+  white-space: nowrap;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -361,10 +362,10 @@ button { cursor: pointer; touch-action: manipulation; }
   flex-wrap: wrap;
   justify-content: center;
   align-content: center;
-  gap: 22px;
+  gap: 40px;
   max-width: 380px;
 }
-.dice-tray .die { --size: min(64px, 18vw); }
+.dice-tray .die { --size: min(120px, 32vw); }
 
 .dice-tray .die.wobble .cube { animation: wobble 0.25s ease-in-out infinite; }
 @keyframes wobble {

@@ -289,7 +289,6 @@ $('#btn-start').addEventListener('click', () => {
   state = {
     hp: s.hp,
     die: s.die,
-    diceCount: state?.diceCount || loadState()?.diceCount || 6,
     values: [],
     players: s.players.map((p) => ({
       name: p.name || p.placeholder,
@@ -403,11 +402,12 @@ const diceHint = $('#dice-hint');
 let gameDice = [];
 let rolling = false;
 const HINT = 'Doppio tap per lanciare';
+const DICE_COUNT = 2; // per ora sempre 2 dadi
 
 function buildDiceTray() {
   diceTray.innerHTML = '';
   gameDice = [];
-  for (let i = 0; i < state.diceCount; i++) {
+  for (let i = 0; i < DICE_COUNT; i++) {
     const die = createDie();
     setDieInstant(die, state.values[i] || randInt(1, state.die));
     diceTray.appendChild(die);
@@ -457,26 +457,11 @@ diceArea.addEventListener('dblclick', (e) => e.preventDefault());
 /* ---------------- Menu ---------------- */
 
 const menu = $('#menu');
-const diceCountOut = $('#opt-dice-count');
-
-$('#btn-menu').addEventListener('click', () => {
-  diceCountOut.textContent = state.diceCount;
-  menu.classList.remove('hidden');
-});
+$('#btn-menu').addEventListener('click', () => menu.classList.remove('hidden'));
 $('#btn-close-menu').addEventListener('click', () => menu.classList.add('hidden'));
 menu.addEventListener('click', (e) => {
   if (e.target === menu) menu.classList.add('hidden');
 });
-
-document.querySelectorAll('[data-dice]').forEach((b) =>
-  b.addEventListener('click', () => {
-    if (rolling) return;
-    state.diceCount = clamp(state.diceCount + Number(b.dataset.dice), 1, 10);
-    diceCountOut.textContent = state.diceCount;
-    saveState();
-    buildDiceTray();
-  }),
-);
 
 $('#btn-reset-scores').addEventListener('click', () => {
   if (!confirm('Ricominciare la partita con gli stessi giocatori?')) return;
