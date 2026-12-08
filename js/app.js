@@ -349,7 +349,9 @@ scoreboard.addEventListener('click', (e) => {
   const i = Number(b.dataset.i);
   const p = state.players[i];
   const wasOut = p.life <= 0;
+  const before = p.life;
   p.life = clamp(p.life + Number(b.dataset.d), 0, state.hp); // mai oltre il massimo
+  if (p.life < before) sound.hit(); // colpito!
   if (!wasOut && p.life <= 0) {
     state.eliminated.push(i);
     navigator.vibrate?.([60, 40, 60]);

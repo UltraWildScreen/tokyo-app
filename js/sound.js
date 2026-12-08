@@ -1,8 +1,12 @@
-/* Suono dei dadi sul tavolo, sintetizzato (nessun file audio). */
+/* Suoni: dadi sul tavolo (sintetizzati) e colpo quando si perde una vita. */
 
 const KEY = 'tokyo-sound';
 let ctx = null;
 let noise = null;
+
+// Suono quando un giocatore perde una vita: scaricato subito, decodificato al primo uso
+const hitData = fetch('sounds/hit.mp3').then((r) => r.arrayBuffer()).catch(() => null);
+let hitBuffer = null;
 
 export const sound = {
   get enabled() {
@@ -26,6 +30,23 @@ export const sound = {
     } catch {
       ctx = null;
     }
+  },
+
+  /** Suono del colpo quando si toglie una vita. */
+  async hit() {
+    this.unlock();
+    if (!this.enabled || !ctx) return;
+    try {
+      if (!hitBuffer) {
+        const data = await hitData;
+        if (!data) return;
+        hitBuffer = await ctx.decodeAudioData(data.slice(0));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = hitBuffer;
+      src.connect(ctx.destination);
+      src.start();
+    } catch {}
   },
 
   /** "Toc" del dado che colpisce il tavolo; strength 0–1. */
