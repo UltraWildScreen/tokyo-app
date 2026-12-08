@@ -12,7 +12,7 @@ PWA per giocare a Tokyo con gli amici senza dadi fisici: lancio dei dadi sul tel
 - Scelta del **dado** (per ora solo D6) e dei **punti vita iniziali** (default 5, sono anche il massimo: non si può curare oltre), poi **Avvia**.
 - **Schermata di gioco**: punti vita dei giocatori in alto, dadi in basso.
   - **Doppio tap** sui dadi: dopo 1 secondo vengono lanciati. Il dado più alto è sempre a sinistra.
-  - 2 secondi dopo il lancio la **nebbia** copre i dadi: tieni premuto **Scopri** per diradarla e rivedere il tiro.
+  - 2 secondi dopo il lancio la **nebbia** copre i dadi: tieni premuto **Scopri** per 2 secondi: la nebbia si dirada piano e i dadi restano scoperti per 3 secondi, poi la nebbia torna. Se lasci prima, la nebbia si richiude.
   - **Storico lanci**: gli ultimi 5 tiri.
   - Si parte dai punti vita iniziali e si scende: chi arriva a 0 è eliminato (nome in grigio) e prende la sua posizione finale — il primo eliminato è ultimo. Vince chi resta vivo (🏆 1°).
   - Il tabellone è bloccato per evitare tocchi accidentali: premi **Segna punti** per modificarlo e **Fatto** per bloccarlo di nuovo.

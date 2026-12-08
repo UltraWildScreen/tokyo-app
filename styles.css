@@ -470,12 +470,14 @@ button { cursor: pointer; touch-action: manipulation; }
   transform: scale(1);
   transition: opacity 1.4s ease, transform 1.6s ease;
 }
-/* tenendo premuto "Scopri" la nebbia si dirada */
+/* tenendo premuto "Scopri" la nebbia si dirada piano, in 2 secondi */
 .dice-area.fogged.peek .fog {
   opacity: 0;
   transform: scale(1.25);
-  transition: opacity 0.6s ease, transform 0.8s ease;
+  transition: opacity 2s linear, transform 2s ease-out;
 }
+/* rilasciato prima dei 2 secondi: la nebbia si richiude in fretta */
+.dice-area.fogged:not(.peek) .fog { transition: opacity 1.4s ease, transform 1.6s ease; }
 
 .btn-reveal {
   position: absolute;
@@ -498,4 +500,5 @@ button { cursor: pointer; touch-action: manipulation; }
   transition: opacity 0.6s ease 0.8s, scale 0.15s;
 }
 .dice-area.fogged .btn-reveal { opacity: 1; pointer-events: auto; }
-.dice-area.fogged.peek .btn-reveal { opacity: 0.35; scale: 0.95; transition: opacity 0.2s, scale 0.15s; }
+.dice-area.fogged.peek .btn-reveal { opacity: 0; transition: none; } /* la scritta sparisce subito */
+.dice-area.fogged.revealed .btn-reveal { pointer-events: none; }

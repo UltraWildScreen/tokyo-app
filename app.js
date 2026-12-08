@@ -459,21 +459,42 @@ const fog = $('#fog');
 const btnReveal = $('#btn-reveal');
 let rollId = 0;
 
+const REVEAL_HOLD_MS = 2000; // quanto tenere premuto "Scopri"
+const REVEAL_SHOW_MS = 3000; // quanto restano visibili i dadi
+let holdTimer = null;
+let showTimer = null;
+
 function setFog(on) {
+  clearTimeout(holdTimer);
+  clearTimeout(showTimer);
   diceArea.classList.toggle('fogged', on);
-  diceArea.classList.remove('peek');
+  diceArea.classList.remove('peek', 'revealed');
 }
 
-// "Scopri": la nebbia si dirada solo finché il tasto resta premuto
-const peek = (on) => (e) => {
+// "Scopri": tenendo premuto la scritta sparisce e la nebbia si dirada piano.
+// Dopo 2 secondi i dadi restano scoperti per 3 secondi, poi la nebbia torna.
+function startHold(e) {
   e.preventDefault();
   e.stopPropagation();
-  if (!diceArea.classList.contains('fogged')) return;
-  diceArea.classList.toggle('peek', on);
-  if (on) btnReveal.setPointerCapture?.(e.pointerId);
-};
-btnReveal.addEventListener('pointerdown', peek(true));
-['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btnReveal.addEventListener(ev, peek(false)));
+  if (!diceArea.classList.contains('fogged') || diceArea.classList.contains('revealed')) return;
+  btnReveal.setPointerCapture?.(e.pointerId);
+  diceArea.classList.add('peek');
+  holdTimer = setTimeout(() => {
+    diceArea.classList.add('revealed');
+    if (navigator.vibrate) navigator.vibrate(20);
+    showTimer = setTimeout(() => setFog(true), REVEAL_SHOW_MS);
+  }, REVEAL_HOLD_MS);
+}
+
+function endHold(e) {
+  e.stopPropagation();
+  if (diceArea.classList.contains('revealed')) return; // già scoperti: il timer dei 3 s fa il resto
+  clearTimeout(holdTimer);
+  diceArea.classList.remove('peek'); // rilasciato troppo presto: la nebbia torna
+}
+
+btnReveal.addEventListener('pointerdown', startHold);
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btnReveal.addEventListener(ev, endHold));
 btnReveal.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------------- Storico lanci ---------------- */
