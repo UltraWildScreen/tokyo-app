@@ -87,6 +87,98 @@ function setDieInstant(die, value) {
   die.dataset.value = value;
 }
 
+/* ---------------- Dadi D8 / D10 / D12 / D20 ---------------- */
+
+// Sagoma vista dall'alto: contorno esterno + faccia superiore (dove sta il numero)
+const regular = (n, r, rot = -90, cx = 50, cy = 50) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = ((rot + (360 / n) * i) * Math.PI) / 180;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+
+const POLY_SHAPES = {
+  8: { outer: '50,3 96,50 50,97 4,50', face: '50,16 76,70 24,70', ty: 56 },
+  10: { outer: '50,2 97,42 82,80 50,97 18,80 3,42', face: '50,13 82,45 50,70 18,45', ty: 46 },
+  12: { outer: regular(10, 47, -90), face: regular(5, 30, -90), ty: 52 },
+  20: { outer: regular(6, 48, -90), face: '50,20 80,72 20,72', ty: 58 },
+};
+
+/** Valore come appare: dal D10 in su i numeri da 1 a 9 hanno lo 0 davanti (07). */
+function formatValue(v, sides) {
+  return sides >= 10 && v < 10 ? `0${v}` : String(v);
+}
+
+function createPolyDie(sides) {
+  const sh = POLY_SHAPES[sides];
+  const die = document.createElement('div');
+  die.className = `die poly d${sides}`;
+  die.innerHTML = `
+    <div class="poly-body">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <polygon class="outer" points="${sh.outer}" />
+        <polygon class="top" points="${sh.face}" />
+        <text x="50" y="${sh.ty}" text-anchor="middle" dominant-baseline="middle"></text>
+      </svg>
+    </div>`;
+  die._sides = sides;
+  die._rot = 0;
+  return die;
+}
+
+function setPolyText(die, v) {
+  const t = $('text', die);
+  const label = formatValue(v, die._sides);
+  t.textContent = label;
+  t.setAttribute('font-size', label.length > 1 ? 24 : 30);
+}
+
+function spinPolyDie(die, value, duration) {
+  const body = die.firstElementChild;
+  const from = die._rot;
+  const to = from + 360 * randInt(2, 3);
+  // durante il rotolamento i numeri cambiano sempre più lentamente
+  let stop = false;
+  const flicker = async () => {
+    let delay = 40;
+    while (!stop) {
+      setPolyText(die, randInt(1, die._sides));
+      await wait(delay);
+      delay *= 1.18;
+    }
+  };
+  flicker();
+  const anim = body.animate(
+    [
+      { transform: `rotate(${from}deg) scale(1)` },
+      { transform: `rotate(${(from + to) / 2}deg) scale(1.15)`, offset: 0.4 },
+      { transform: `rotate(${to}deg) scale(1)` },
+    ],
+    { duration, easing: 'cubic-bezier(0.15, 0.7, 0.25, 1)', fill: 'forwards' },
+  );
+  die._rot = to % 360;
+  die.dataset.value = value;
+  return anim.finished.then(() => {
+    stop = true;
+    setPolyText(die, value);
+    body.style.transform = `rotate(${die._rot}deg)`;
+    anim.cancel();
+  });
+}
+
+/** Crea un dado del tipo giusto (D6 cubo 3D, gli altri poligoni). */
+function makeDie(sides) {
+  return sides === 6 ? createDie() : createPolyDie(sides);
+}
+function rollDie(die, value, duration) {
+  return die._sides ? spinPolyDie(die, value, duration) : spinDie(die, value, duration);
+}
+function showDie(die, value) {
+  if (die._sides) {
+    setPolyText(die, value);
+    die.dataset.value = value;
+  } else setDieInstant(die, value);
+}
+
 /* ---------------- Sfondo: due dadi lanciati in loop ---------------- */
 
 const bg = {
@@ -259,6 +351,7 @@ document.querySelectorAll('[data-hp]').forEach((b) =>
     saveSetup();
   }),
 );
+$('#opt-die').addEventListener('change', saveSetup);
 hpInput.addEventListener('change', () => {
   hpInput.value = clamp(Math.round(Number(hpInput.value) || 5), 1, 99);
   refreshPenalties();
@@ -292,6 +385,7 @@ function restoreSetup() {
   } catch {}
   playerList.innerHTML = '';
   if (saved?.hp && saved.v === 2) hpInput.value = saved.hp; // prima le vite, poi le penalità
+  if (saved?.die) $('#opt-die').value = saved.die;
   const players = saved?.players?.length >= 2 ? saved.players : [{}, {}];
   players.forEach((p) => addPlayerRow(p.name || '', p.penalty || 0));
 }
@@ -362,6 +456,8 @@ function placeOf(i) {
 
 function renderScoreboard() {
   scoreboard.innerHTML = '';
+  // fino a 4 giocatori box 2×2, oltre un elenco compatto
+  scoreboard.classList.toggle('list', state.players.length > 4);
   state.players.forEach((p, i) => {
     const place = placeOf(i);
     const out = p.life <= 0;
@@ -370,7 +466,7 @@ function renderScoreboard() {
     const card = document.createElement('div');
     card.className = 'p-card' + (out ? ' ko' : '') + (winner ? ' winner' : '');
     card.innerHTML = `
-      ${place ? `<span class="place">${winner ? '🏆 ' : ''}${place}°</span>` : ''}
+      <span class="place">${place ? `${winner ? '🏆 ' : ''}${place}°` : ''}</span>
       <div class="name"></div>
       <div class="stat life">
         <button type="button" class="adj" data-i="${i}" data-d="-1" aria-label="Meno vita">−</button>
@@ -426,8 +522,8 @@ function buildDiceTray() {
   diceTray.innerHTML = '';
   gameDice = [];
   for (let i = 0; i < DICE_COUNT; i++) {
-    const die = createDie();
-    setDieInstant(die, state.values[i] || randInt(1, state.die));
+    const die = makeDie(state.die);
+    showDie(die, state.values[i] || randInt(1, state.die));
     diceTray.appendChild(die);
     gameDice.push(die);
   }
@@ -437,7 +533,7 @@ function buildDiceTray() {
 
 /** Valore tirato, un numero sotto ogni dado (coperto anche lui dalla nebbia). */
 function showResult(values) {
-  $('#dice-result').innerHTML = values.map((v) => `<span>${v}</span>`).join('');
+  $('#dice-result').innerHTML = values.map((v) => `<span>${formatValue(v, state.die)}</span>`).join('');
 }
 
 async function rollDice() {
@@ -456,11 +552,11 @@ async function rollDice() {
   // il dado più alto sempre a sinistra, il più basso a destra
   const values = gameDice.map(() => randInt(1, state.die)).sort((a, b) => b - a);
   await Promise.all(
-    gameDice.map((d, i) => wait(i * 60).then(() => spinDie(d, values[i], rand(900, 1300)))),
+    gameDice.map((d, i) => wait(i * 60).then(() => rollDie(d, values[i], rand(900, 1300)))),
   );
   state.values = values;
   showResult(values);
-  state.history.unshift({ values, at: Date.now() });
+  state.history.unshift({ values, die: state.die, at: Date.now() });
   state.history.length = Math.min(state.history.length, HISTORY_SIZE);
   saveState();
   if (navigator.vibrate) navigator.vibrate(30);
@@ -468,9 +564,9 @@ async function rollDice() {
   diceHint.textContent = HINT;
   rolling = false;
 
-  // dopo 2 secondi la nebbia copre il tiro
+  // dopo 1 secondo la nebbia copre il tiro
   const myRoll = ++rollId;
-  await wait(2000);
+  await wait(1000);
   if (myRoll === rollId && !rolling) setFog(true);
 }
 
@@ -535,7 +631,7 @@ function renderHistory() {
     const time = new Date(h.at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     li.innerHTML = `
       <span class="h-n">${i === 0 ? 'Ultimo' : `${i + 1}°`}</span>
-      <span class="h-dice">${h.values.map((v) => `<b>${v}</b>`).join('')}</span>
+      <span class="h-dice">${h.values.map((v) => `<b>${formatValue(v, h.die || state.die)}</b>`).join('')}</span>
       <span class="h-time">${time}</span>`;
     historyList.appendChild(li);
   });
